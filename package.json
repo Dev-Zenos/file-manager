@@ -1,0 +1,20 @@
+{
+  "name": "file-manager",
+  "version": "1.0.0",
+  "description": "file manager program, a simple representation of AWS S3 bucket built to be housed on a small scale local server",
+  "homepage": "https://github.com/Dev-Zenos/file-manager#readme",
+  "bugs": {
+    "url": "https://github.com/Dev-Zenos/file-manager/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dev-Zenos/file-manager.git"
+  },
+  "license": "ISC",
+  "author": "dev-zenos",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "test": "npm run server"
+  }
+}
