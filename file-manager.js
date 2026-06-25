@@ -157,7 +157,7 @@ async function saveFileToDisk(filename, bucket, readableStream) {
 
     await pipeline(readableStream, writeStream);
 
-    let index = buckets.findIndex((b) => bucket.name === bucket);
+    let index = buckets.findIndex((b) => b.name === bucket);
     if (index !== -1) {
         buckets[index].items += 1;
         buckets[index].files.push(safeName);
