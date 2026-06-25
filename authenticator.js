@@ -1,9 +1,11 @@
 const jwt = require("jsonwebtoken");
 const z = require("zod");
+const fs = require("fs");
 const crypto = require("crypto");
 const path = require("path");
 
 const apiKeyPath = "./secure/api-keys.json";
+fs.mkdirSync(path.dirname(apiKeyPath), { recursive: true }); // Ensure the directory exists
 
 const APIKeyRequestSchema = z.object({
   user: z.string(),
@@ -14,7 +16,7 @@ const APIKeyRequestSchema = z.object({
     write: z.array(z.string()),
   }),
   allowedIPs: z.array(z.string().ip()),
-  timestamp: z.number().positive(),
+  createdAt: z.number().positive(),
 });
 
 function createAPIKey(apiKeyRequest) {
@@ -27,7 +29,7 @@ function createAPIKey(apiKeyRequest) {
       userId: validated.data.userId,
       prefix: token.substring(0, 8),
       isRevoked: false,
-      timestamp: validated.data.timestamp,
+      createdAt: validated.data.createdAt,
     };
 
     saveAPIKey(obj);
@@ -43,11 +45,6 @@ function createAPIKey(apiKeyRequest) {
 function saveAPIKey(apiKey) {
   let keysArray = [];
 
-  const dir = path.dirname(apiKeyPath);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-
   if (fs.existsSync(apiKeyPath)) {
     try {
       const fileData = fs.readFileSync(apiKeyPath, "utf8");
@@ -59,7 +56,7 @@ function saveAPIKey(apiKey) {
     }
   }
 
-  keysArray.push(newKeyObj);
+  keysArray.push(apiKey);
 
   fs.writeFileSync(apiKeyPath, JSON.stringify(keysArray, null, 2), "utf8");
 }
@@ -121,3 +118,10 @@ function getAPIKeysByUserId(userId) {
     return [];
   }
 }
+
+module.exports = {
+  createAPIKey,
+  revokeAPIKey,
+  getAPIKeyByKeyId,
+  getAPIKeysByUserId,
+};

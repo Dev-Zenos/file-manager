@@ -1,6 +1,9 @@
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
+
+const { getAPIKeyByKeyId } = require("./authenticator.js");
 
 const logFilePath = "./logs/network.log";
 
@@ -42,4 +45,29 @@ function logRequest(req, res, next) {
   next();
 }
 
-module.exports = { logRequest };
+function checkAPIKeyAuth(req, res, next) {
+  if (!req.headers.authorization) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const token = req.headers.authorization.split(" ")[1]; // Structure is `Bearer <token>`
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.apiKey = decoded;
+
+    const apiKey = getAPIKeyByKeyId(decoded.keyId);
+    if (!apiKey || apiKey.isRevoked) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    if (!decoded.allowedIPs.includes(req.ip || req.socket?.remoteAddress)) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    req.permissions = decoded.permissions;
+  } catch (error) {
+    console.error("[auth] Failed to verify API key:", error);
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  next();
+}
+
+module.exports = { logRequest, checkAPIKeyAuth };
