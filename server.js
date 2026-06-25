@@ -229,6 +229,20 @@ app.post(
     },
 );
 
+app.get("/buckets/:bucket", checkAPIKeyAuth, async (req, res) => {
+    const { bucket } = req.params;
+    if (!req.permissions.read.includes(bucket)) {
+        return res.status(403).json({
+            error: "Insufficient permissions to read from this bucket",
+        });
+    }
+    const bucketMetaData = await getBucketByName(bucket);
+    if (!bucketMetaData) {
+        return res.status(404).json({ error: "Bucket not found" });
+    }
+    res.status(200).json(bucketMetaData);
+});
+
 /**
  * GET /usage
  * Returns current storage usage and remaining capacity.
