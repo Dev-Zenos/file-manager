@@ -22,8 +22,6 @@
  *   inquirer@9    — interactive prompts / checkbox selects  (CJS-compatible)
  */
 
-require("dotenv").config();
-
 const readline = require("readline");
 const crypto = require("crypto");
 const chalk = require("chalk");
