@@ -5,7 +5,7 @@ const { pipeline } = require("stream/promises");
 const z = require("zod");
 
 const fsPromises = fs.promises;
-const BASE_PATH = path.join(os.homedir(), "File_Storage");
+const BASE_PATH = "/var/lib/filemanager/storage";
 const BucketPath = "./secure/buckets.json";
 const MAX_SIZE = 1024 * 1024 * 1024 * 100; // 100GB
 
