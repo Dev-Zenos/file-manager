@@ -22,7 +22,7 @@ const {
 } = require("./file-manager.js");
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 const DEFAULT_LINK_TTL_SECONDS = 60 * 60; // 1 hour in seconds (time to live)
 const MAX_TTL = 60 * 60 * 24 * 7; // 7 days hard cap
@@ -261,4 +261,4 @@ app.get("/usage", checkAPIKeyAuth, async (req, res) => {
     }
 });
 
-app.listen(3000, () => console.log("File manager running on port 3000"));
+app.listen(PORT, () => console.log("File manager running on port " + PORT));
