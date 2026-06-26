@@ -59,9 +59,9 @@ function checkAPIKeyAuth(req, res, next) {
         if (!apiKey || apiKey.isRevoked) {
             return res.status(401).json({ error: "Unauthorized" });
         }
-        if (!decoded.allowedIPs.includes(req.ip || req.socket?.remoteAddress)) {
-            return res.status(401).json({ error: "Unauthorized" });
-        }
+        // if (!decoded.allowedIPs.includes(req.ip || req.socket?.remoteAddress)) {
+        //     return res.status(401).json({ error: "Unauthorized" });
+        // }
         req.permissions = decoded.permissions;
     } catch (error) {
         console.error("[auth] Failed to verify API key:", error);
