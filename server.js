@@ -35,7 +35,7 @@ const limiter = rateLimit({
     legacyHeaders: false, // Disable the `X-RateLimit-*` headers
 });
 
-app.set("trust proxy", true); // Trust nginx so it can properly identify the client's IP, intead of just forwarding the proxy IP
+app.set("trust proxy", 1); // Trust nginx so it can properly identify the client's IP, intead of just forwarding the proxy IP
 // Apply rate limiter globally, can also be done to specific routes
 app.use(limiter);
 app.use(express.json({ limit: "10mb" }));

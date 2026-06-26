@@ -105,7 +105,6 @@ async function getUsage() {
 function createBucket(bucket) {
     const validated = BucketSchema.safeParse(bucket);
     if (validated.success) {
-        // BUG FIX: bucket subdirectory must exist on disk, not just in the JSON registry
         const bucketDir = path.join(BASE_PATH, validated.data.name);
         fs.mkdirSync(bucketDir, { recursive: true });
 
