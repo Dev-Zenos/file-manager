@@ -76,9 +76,14 @@ app.post("/upload", checkAPIKeyAuth, async (req, res) => {
 
     try {
         // req itself is a Readable stream — pipe it straight to disk
-        const savedPath = await saveFileToDisk(filename, bucket, req);
+        const { path: savedPath, filename: savedFilename } =
+            await saveFileToDisk(filename, bucket, req);
 
-        res.status(200).json({ message: "File saved", path: savedPath });
+        res.status(200).json({
+            message: "File saved",
+            path: savedPath,
+            filename: savedFilename,
+        });
     } catch (err) {
         console.error("Upload failed:", err);
         if (err.message.includes("Storage limit reached")) {

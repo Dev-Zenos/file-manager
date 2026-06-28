@@ -163,7 +163,7 @@ async function saveFileToDisk(filename, bucket, readableStream) {
         fs.writeFileSync(BucketPath, JSON.stringify(buckets, null, 2), "utf8");
     }
 
-    return destPath;
+    return { path: destPath, filename: safeName };
 }
 
 /**
