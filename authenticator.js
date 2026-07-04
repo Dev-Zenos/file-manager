@@ -19,7 +19,7 @@ const APIKeyRequestSchema = z.object({
     createdAt: z.number().positive(),
 });
 
-function createAPIKey(apiKeyRequest) {
+function createAPIKey(apiKeyRequest, isS3Key = false) {
     const validated = APIKeyRequestSchema.safeParse(apiKeyRequest);
     if (validated.success) {
         let token = jwt.sign(validated.data, process.env.JWT_SECRET);
@@ -32,9 +32,17 @@ function createAPIKey(apiKeyRequest) {
             createdAt: validated.data.createdAt,
         };
 
+        if (isS3Key) {
+            obj.isS3Compatible = true;
+            obj.secretKey = crypto.randomBytes(32).toString("base64");
+        }
+
         saveAPIKey(obj);
 
-        return token;
+        if (isS3Key) {
+            return { apiKey: token, secretKey: obj.secretKey };
+        }
+        return { apiKey: token, secretKey: null };
     } else {
         throw new Error(
             "Invalid API key parameters: " + JSON.stringify(validated.error),

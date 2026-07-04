@@ -195,8 +195,21 @@ async function cmdKeyCreate() {
         return;
     }
 
+    pauseRL();
+    const s3Compatible = await confirm({
+        message: "Would you like this key to be S3 compatible?",
+        default: false,
+    });
+    resumeRL();
+
+    if (!s3Compatible) {
+        console.log(c.warn(" Generating a standard key.\n"));
+    } else {
+        console.log(c.success("  Generating an S3 compatible key.\n"));
+    }
+
     try {
-        const token = createAPIKey({
+        const { apiKey: token, secretKey } = createAPIKey({
             user,
             userId,
             keyId,
@@ -229,6 +242,19 @@ async function cmdKeyCreate() {
                 "  └───────────────────────────────────────────────────────────────\n",
             ),
         );
+        if (secretKey) {
+            console.log(
+                c.muted(
+                    "\n  ┌─ SECRET KEY (copy now — shown only once) ──────────────────────────",
+                ),
+            );
+            console.log(`  ${c.muted("│")}  ${c.token(secretKey)}`);
+            console.log(
+                c.muted(
+                    "  └───────────────────────────────────────────────────────────────\n",
+                ),
+            );
+        }
     } catch (err) {
         console.error(c.error(`\n  Failed to create key: ${err.message}\n`));
     }
