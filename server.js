@@ -8,6 +8,8 @@
     - Look into backup methods, as current server is unreliable and prone to complete shutdowns frequently, + data is on harddrive.    
 */
 
+// TODO: Make a middleware that logs all respones that server sends back.
+
 const express = require("express");
 const rateLimit = require("express-rate-limit");
 const jwt = require("jsonwebtoken");

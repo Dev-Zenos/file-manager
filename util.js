@@ -253,9 +253,11 @@ function getSignatureKey(key, dateStamp, regionName, serviceName) {
 }
 
 function awsURLEncode(str) {
-    return encodeURIComponent(str).replace(/[!'()*]/g, function (c) {
-        return "%" + c.charCodeAt(0).toString(16).toUpperCase();
-    });
+    return encodeURIComponent(str)
+        .replace(/[!'()*]/g, function (c) {
+            return "%" + c.charCodeAt(0).toString(16).toUpperCase();
+        })
+        .replace(/%40/g, "@"); // Workaround for Macshot unencoded '@'
 }
 
 function buildCanonicalQueryString(queryObj) {
