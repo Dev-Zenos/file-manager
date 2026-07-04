@@ -209,14 +209,17 @@ async function cmdKeyCreate() {
     }
 
     try {
-        const { apiKey: token, secretKey } = createAPIKey({
-            user,
-            userId,
-            keyId,
-            permissions: { read, write },
-            allowedIPs,
-            createdAt,
-        });
+        const { apiKey: token, secretKey } = createAPIKey(
+            {
+                user,
+                userId,
+                keyId,
+                permissions: { read, write },
+                allowedIPs,
+                createdAt,
+            },
+            s3Compatible,
+        );
 
         console.log(c.success("\n  API key created."));
         console.log(`  ${c.label("User   ")} : ${c.value(user)}`);
