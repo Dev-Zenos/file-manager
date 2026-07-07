@@ -20,7 +20,7 @@ function logRequest(req, res, next) {
         requestId,
         timestamp: new Date().toISOString(),
         method: req.method,
-        url: req.url,
+        url: req.originalUrl || req.url,
         ip: req.ip || req.socket?.remoteAddress,
         userAgent: req.headers["user-agent"],
         params: req.params,
@@ -29,11 +29,14 @@ function logRequest(req, res, next) {
         body: req.body ?? null,
     };
 
-    // Log when the response finishes so we can capture status + duration
     res.on("finish", () => {
         const fullEntry = {
             ...logEntry,
+            routePath: req.route?.path || "unknown",
             status: res.statusCode,
+            statusMessage: res.statusMessage,
+            contentLength: res.get("Content-Length") || 0,
+            contentType: res.get("Content-Type") || "unknown",
             durationMs: Date.now() - startTime,
         };
 
