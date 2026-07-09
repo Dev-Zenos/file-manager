@@ -671,4 +671,4 @@ app.delete("/:bucket/*splat", checkS3Auth, async (req, res) => {
     }
 });
 
-app.listen(PORT, () => console.log("File manager running on port " + PORT));
+app.listen(PORT, () => console.log("File manager is running on port " + PORT));
