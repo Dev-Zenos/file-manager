@@ -143,18 +143,18 @@ app.get("/download", async (req, res) => {
     try {
         const { stream, stat } = await getFileStream(bucket, filename);
 
-        res.setHeader("Content-Length", stat.size);
+        //res.setHeader("Content-Length", stat.size);
         res.setHeader(
             "Content-Disposition",
             `attachment; filename="${encodeURIComponent(filename)}"`,
         );
         res.setHeader("Content-Type", "application/octet-stream");
 
-        req.on("close", () => {
-            if (!res.writableFinished) {
-                stream.destroy();
-            }
-        });
+        // req.on("close", () => {
+        //     if (!res.writableFinished) {
+        //         stream.destroy();
+        //     }
+        // });
 
         await pipeline(stream, res);
     } catch (err) {
