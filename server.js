@@ -157,6 +157,10 @@ app.get("/download", async (req, res) => {
         // });
 
         await pipeline(stream, res);
+
+        if (!res.writableEnded) {
+            res.end();
+        }
     } catch (err) {
         console.error("Download failed:", err);
         if (err.code === "NOT_FOUND") {
