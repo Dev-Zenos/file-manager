@@ -146,25 +146,27 @@ app.get("/download", async (req, res) => {
         res.setHeader("Content-Length", stat.size);
         res.setHeader(
             "Content-Disposition",
-            `attachment; filename="${filename}"`,
+            `attachment; filename="${encodeURIComponent(filename)}"`,
         );
-        // Let the browser infer the MIME type from the filename; explicit types can
-        // be added here later if needed (e.g. via the `mime` package).
         res.setHeader("Content-Type", "application/octet-stream");
 
-        stream.on("error", (err) => {
-            console.error("Stream error during download:", err);
-            // Headers already sent, so we can't send a JSON error — just destroy
-            res.destroy(err);
+        req.on("close", () => {
+            if (!res.writableFinished) {
+                stream.destroy();
+            }
         });
 
-        stream.pipe(res);
+        await pipeline(stream, res);
     } catch (err) {
+        console.error("Download failed:", err);
         if (err.code === "NOT_FOUND") {
             return res.status(404).json({ error: err.message });
         }
-        console.error("Download failed:", err);
-        res.status(500).json({ error: "Failed to retrieve file" });
+        if (!res.headersSent) {
+            res.status(500).json({ error: "Failed to retrieve file" });
+        } else {
+            res.end();
+        }
     }
 });
 
